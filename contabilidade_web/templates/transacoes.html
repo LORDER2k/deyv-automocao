@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Transações - Sistema Contábil{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">
+            <i class="fas fa-exchange-alt"></i> Transações Contábeis
+            <button class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#novaTransacaoModal">
+                <i class="fas fa-plus"></i> Nova Transação
+            </button>
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                {% if transacoes %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Débito</th>
+                                <th>Crédito</th>
+                                <th class="text-end">Valor</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transacao in transacoes %}
+                            <tr>
+                                <td>{{ transacao.id }}</td>
+                                <td>{{ transacao.data }}</td>
+                                <td>{{ transacao.descricao }}</td>
+                                <td><span class="badge bg-danger">{{ transacao.conta_debito }}</span></td>
+                                <td><span class="badge bg-success">{{ transacao.conta_credito }}</span></td>
+                                <td class="text-end">R$ {{ "%.2f"|format(transacao.valor) }}</td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="editarTransacao({{ transacao.id }})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-primary">
+                                <td colspan="5" class="text-end"><strong>Total:</strong></td>
+                                <td class="text-end">
+                                    <strong>R$ {{ "%.2f"|format(transacoes|sum(attribute='valor')) }}</strong>
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-exchange-alt fa-4x text-muted mb-3"></i>
+                    <h4>Nenhuma transação registrada</h4>
+                    <p class="text-muted">Comece adicionando sua primeira transação contábil.</p>
+                    <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#novaTransacaoModal">
+                        <i class="fas fa-plus"></i> Adicionar Primeira Transação
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nova Transação -->
+<div class="modal fade" id="novaTransacaoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus-circle"></i> Nova Transação
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('transacoes') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Data</label>
+                        <input type="date" class="form-control" name="data" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        <input type="text" class="form-control" name="descricao" 
+                               placeholder="Ex: Venda à vista, Pagamento de salário..." required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Conta Débito</label>
+                            <select class="form-select" name="conta_debito" required>
+                                <option value="">Selecione...</option>
+                                {% for conta in contas %}
+                                <option value="{{ conta }}">{{ conta|capitalize }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Conta Crédito</label>
+                            <select class="form-select" name="conta_credito" required>
+                                <option value="">Selecione...</option>
+                                {% for conta in contas %}
+                                <option value="{{ conta }}">{{ conta|capitalize }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Valor (R$)</label>
+                        <input type="number" class="form-control" name="valor" 
+                               step="0.01" min="0.01" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar Transação
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
